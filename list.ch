@@ -46,8 +46,6 @@ https://www.directvgo.com/player/live/CH0100000000021
 https://www.directvgo.com/player/live/CH0100000000128
 https://www.directvgo.com/player/live/CH0100000000313
 https://www.directvgo.com/player/live/CH0100000000139
-https://www.directvgo.com/player/live/CH0100000000133
-https://www.directvgo.com/player/live/CH0100000000136
 https://www.directvgo.com/player/live/CH0100000000149
 https://www.directvgo.com/player/live/CH0100000000151
 https://www.directvgo.com/player/live/CH0100000000093

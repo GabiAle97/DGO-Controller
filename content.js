@@ -3,6 +3,8 @@ let canalPendiente = 0;
 let cambiandoCanal = false;
 let inputCanal = '';
 let timeoutInputCanal = null;
+let volumenTimer = null;
+let volumenInterval = null;
 // 👇 ACA se define el indicador
 const indicador = document.createElement('div');
 
@@ -66,7 +68,89 @@ function mostrarCanal(destino) {
 
     indicador._t = setTimeout(() => {
         indicador.style.opacity = '0';
+        inputCanal = '';
     }, 1500);
+}
+
+function obtenerVideo() {
+    return document.getElementById('shaka-player-video');
+}
+
+function cambiarVolumen(delta) {
+    const video = obtenerVideo();
+
+    if (!video) {
+        return;
+    }
+
+    video.volume = Math.max(
+        0,
+        Math.min(1, video.volume + delta)
+    );
+
+    mostrarVolumen(video.volume);
+}
+
+function iniciarCambioContinuoVolumen(delta) {
+
+    if (volumenTimer || volumenInterval) {
+        return;
+    }
+
+    // Primer cambio inmediato
+    cambiarVolumen(delta);
+
+    // Espera 500ms antes de repetir
+    volumenTimer = setTimeout(() => {
+
+        volumenInterval = setInterval(() => {
+            cambiarVolumen(delta*2);
+        }, 100);
+    }, 500);
+}
+
+function detenerCambioContinuoVolumen() {
+
+    clearTimeout(volumenTimer);
+    clearInterval(volumenInterval);
+
+    volumenTimer = null;
+    volumenInterval = null;
+}
+
+function mostrarVolumen(vol) {
+    indicador.textContent =
+        `VOL ${Math.round(vol * 100)}%`;
+
+    indicador.style.color = 'white';
+    indicador.style.opacity = '1';
+
+    clearTimeout(indicador._t);
+
+    indicador._t = setTimeout(() => {
+        indicador.style.opacity = '0';
+    }, 1000);
+}
+
+function toggleMute() {
+    const video = obtenerVideo();
+
+    if (!video) {
+        return;
+    }
+
+    video.muted = !video.muted;
+
+    indicador.textContent =
+        video.muted ? 'MUTE' : `VOL ${Math.round(video.volume * 100)}%`;
+
+    indicador.style.opacity = '1';
+
+    clearTimeout(indicador._t);
+
+    indicador._t = setTimeout(() => {
+        indicador.style.opacity = '0';
+    }, 1000);
 }
 
 async function cargarCanales() {
@@ -156,6 +240,7 @@ async function cambiarCanal(direccion) {
     window.dispatchEvent(
         new PopStateEvent('popstate')
     );
+    indicador.style.color = 'white';
     mostrarCanal(destino);
 }
 
@@ -249,11 +334,13 @@ document.addEventListener('keydown', (event) => {
     }
 
     if (event.key === 'ArrowUp') {
+        indicador.style.color = 'white';
         event.preventDefault();
         cambiarCanalPr(1);
     }
 
     if (event.key === 'ArrowDown') {
+        indicador.style.color = 'white';
         event.preventDefault();
         cambiarCanalPr(-1);
     }
@@ -274,5 +361,29 @@ document.addEventListener('keydown', (event) => {
     
         }, 1000);
     }
+
+    if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        iniciarCambioContinuoVolumen(0.05);
+    }
+
+    if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        iniciarCambioContinuoVolumen(-0.05);
+    }
+    
+    if (event.key.toLowerCase() === 'm') {
+        event.preventDefault();
+        toggleMute();
+    }
 });
 
+document.addEventListener('keyup', (event) => {
+
+    if (
+        event.key === 'ArrowRight' ||
+        event.key === 'ArrowLeft'
+    ) {
+        detenerCambioContinuoVolumen();
+    }
+});
