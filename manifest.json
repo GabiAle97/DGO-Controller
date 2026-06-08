@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "DGO Selector de Canales",
+  "version": "1.0",
+  "description": "Agrega botones para cambiar de canal en la app web de DGO.",
+
+  "permissions": ["activeTab"],
+
+  "content_scripts": [
+    {
+      "matches": ["https://www.directvgo.com/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"]
+    }
+  ],
+
+  "web_accessible_resources": [
+    {
+      "resources": ["list.ch"],
+      "matches": ["https://www.directvgo.com/*"]
+    }
+  ]
+}

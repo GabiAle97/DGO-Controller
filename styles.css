@@ -1,0 +1,29 @@
+#dgo-custom-remoto {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 999999;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#dgo-custom-remoto button {
+  width: 90px;
+  height: 40px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #1976d2;
+  color: white;
+
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#dgo-custom-remoto button:hover {
+  opacity: 0.9;
+}
